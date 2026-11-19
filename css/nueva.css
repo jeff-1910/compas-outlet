@@ -401,3 +401,50 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .wa-flotante { width: 52px; height: 52px; }
 }
 .aviso-catalogo__botones .btn { flex: 1 1 150px; justify-content: center; text-align: center; }
+
+/* =========================================================================
+   Mejoras 19-nov-2026 (inspiradas en el sistema de diseno Astryx de Meta):
+   espacios y radios consistentes, foco visible y anclas que no quedan
+   tapadas por el encabezado fijo. Solo CSS: la logica no cambia.
+   ========================================================================= */
+:root {
+  --esp-1: 8px; --esp-2: 16px; --esp-3: 24px; --esp-4: 40px; --esp-5: 64px;
+  --radio-s: 10px; --radio-m: 16px; --radio-l: 24px;
+  --foco: 0 0 0 3px #fff, 0 0 0 5px var(--azul-800);
+}
+
+/* Foco visible con teclado (antes los botones no mostraban nada) */
+a:focus-visible, button:focus-visible, summary:focus-visible,
+select:focus-visible, input:focus-visible, .tarjeta:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}
+
+/* Los titulos al saltar a una seccion no quedan debajo del encabezado fijo */
+html { scroll-padding-top: 150px; }
+@media (min-width: 781px) { html { scroll-padding-top: 130px; } }
+
+/* Mas aire entre secciones en computadora, titulos con mas presencia */
+@media (min-width: 901px) {
+  .seccion { padding: var(--esp-5) 0 var(--esp-3); }
+  .seccion__cabecera h2 { font-size: 32px; }
+}
+
+/* Tarjetas: sombra suave y precio mas claro al pasar el mouse */
+.tarjeta { transition: transform .18s ease, box-shadow .18s ease; }
+.tarjeta__nombre { line-height: 1.35; }
+.precio { letter-spacing: -.02em; font-weight: 800; }
+
+/* Las fotos cargan sobre un fondo calido en vez de un hueco blanco */
+.mosaico__item, .tarjeta__figura { background-color: var(--surface-2); }
+
+/* Secciones lejanas no se pintan hasta que se acercan: carga mas rapida */
+#nosotros, #contacto { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+
+/* Celular: los dos botones flotantes no tapan el contenido ni el pie */
+@media (max-width: 780px) {
+  .wa-flotante { right: 14px; bottom: 14px; }
+}
+
+/* Tocar un boton se siente al instante */
+.btn, .btn-agregar, .chip, .tira a { touch-action: manipulation; }
