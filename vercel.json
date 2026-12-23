@@ -1,4 +1,11 @@
 {
+  "schedules": {
+    "despertar-supabase": {
+      "schedule": "0 12 * * *",
+      "path": "/api/despertar",
+      "requestMethod": "GET"
+    }
+  },
   "rewrites": [
     {
       "source": "/p/:id",

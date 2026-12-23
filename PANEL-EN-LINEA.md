@@ -101,7 +101,8 @@ miles de artículos.
 
 **Ojo:** en el plan gratuito, si el proyecto pasa **una semana entera sin que
 nadie lo use**, Supabase lo pausa y hay que reactivarlo a mano desde su panel.
-Mientras tengas visitas en la tienda, eso no ocurre.
+Para que no pase, Vercel hace una consulta sola todos los días a las 6 a. m.
+(`api/despertar.js`, programada en `vercel.json`).
 
 **¿Qué pasa con el panel viejo (`administrar.cmd`)?**
 Queda de respaldo hasta que confirmemos que este funciona. Después lo sacamos
