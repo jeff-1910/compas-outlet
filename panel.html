@@ -243,9 +243,27 @@
       <button class="btn btn--claro btn--bloque oculto" type="button" id="btnVolverEntrar" style="margin-top:8px">Ya tengo cuenta</button>
     </form>
 
+    <form id="formClaveNueva" class="oculto">
+      <input type="email" id="correoNueva" autocomplete="username" readonly hidden>
+      <div class="campo">
+        <label for="claveNueva">Contraseña nueva</label>
+        <input type="password" id="claveNueva" autocomplete="new-password" minlength="6" required>
+      </div>
+      <div class="campo">
+        <label for="claveRepetida">Repítela</label>
+        <input type="password" id="claveRepetida" autocomplete="new-password" minlength="6" required>
+      </div>
+      <button class="btn btn--primario btn--bloque" type="submit" id="btnClaveNueva">Guardar y entrar</button>
+    </form>
+
+    <div id="enlacesIngreso">
     <p class="sub" style="margin:16px 0 0;font-size:13px">
+      <a href="#" id="enlaceOlvide" style="text-decoration:underline">Olvidé mi contraseña</a>
+    </p>
+    <p class="sub" style="margin:10px 0 0;font-size:13px">
       <a href="#" id="enlaceCrear" style="text-decoration:underline">¿Primera vez? Crear mi cuenta</a>
     </p>
+    </div>
     <p class="sub" style="margin:10px 0 0;font-size:12.5px">
       <a href="index.html" style="text-decoration:underline">← Volver a la tienda</a>
     </p>
@@ -399,6 +417,6 @@
 <script src="js/config.js?v=20260923b"></script>
 <script src="js/productos.js?v=20260923b"></script>
 <script src="js/datos.js?v=20260923b"></script>
-<script src="js/panel.js?v=20260923b"></script>
+<script src="js/panel.js?v=20261222a"></script>
 </body>
 </html>

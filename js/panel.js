@@ -77,6 +77,12 @@
     if (/JWT|token/i.test(m)) return "Tu sesión venció. Vuelve a entrar.";
     if (/User already registered|already been registered/i.test(m))
       return "Ese correo ya tiene cuenta. Usa «Ya tengo cuenta» para entrar.";
+    if (/only request this after|rate limit/i.test(m))
+      return "Ya se pidieron varios correos. Espera un rato (hasta una hora) y prueba de nuevo.";
+    if (/not authorized/i.test(m))
+      return "Supabase no puede mandar correos a esa dirección. Revisa que sea el correo de tu cuenta.";
+    if (/different from the old password/i.test(m)) return "Esa es la contraseña que ya tenías. Elige otra, o entra con ella.";
+    if (/session missing/i.test(m)) return "El enlace venció. Pide otro con «Olvidé mi contraseña».";
     if (/Password should be at least/i.test(m)) return "La contraseña es muy corta: mínimo 6 caracteres.";
     if (/exceeded the maximum allowed size|Payload too large|413/i.test(m))
       return "El archivo es demasiado pesado para el almacén de fotos.";
@@ -138,6 +144,80 @@
 
       $("#clave").value = "";
       await mostrarTrabajo((r.data.user) || (r.data.session && r.data.session.user));
+    } catch (err) {
+      mostrarError("#errorIngreso", enCastellano(err));
+    } finally {
+      libre(boton);
+    }
+  }
+
+  /* ------------------------------------------------ Recuperar contrasena */
+
+  // El enlace del correo vuelve aqui con los datos despues del #. Se leen ya,
+  // porque la libreria de Supabase los borra de la direccion al arrancar.
+  var llegada = new URLSearchParams(location.hash.slice(1));
+  var vieneDeRecuperar = llegada.get("type") === "recovery";
+  var enlaceVencido = !!llegada.get("error_code");
+
+  async function pedirEnlace(e) {
+    e.preventDefault();
+    mostrarError("#errorIngreso", "");
+    $("#avisoIngreso").classList.add("oculto");
+
+    var campo = $("#correo");
+    var correo = campo.value.trim();
+    if (!correo || !campo.checkValidity()) {
+      campo.focus();
+      return mostrarError("#errorIngreso", "Escribe arriba tu correo y vuelve a tocar «Olvidé mi contraseña».");
+    }
+
+    var enlace = $("#enlaceOlvide");
+    if (enlace.dataset.enviando) return;
+    enlace.dataset.enviando = "1";
+    try {
+      var r = await sb.auth.resetPasswordForEmail(correo, {
+        redirectTo: location.origin + "/panel.html",
+      });
+      if (r.error) throw r.error;
+      // Supabase no dice si el correo existe, asi que el aviso tampoco.
+      $("#avisoIngreso").innerHTML =
+        "Si <b>" + escapar(correo) + "</b> es el correo de tu cuenta, te va a llegar un enlace " +
+        "para poner una contraseña nueva. Revisa también el correo no deseado.";
+      $("#avisoIngreso").classList.remove("oculto");
+    } catch (err) {
+      mostrarError("#errorIngreso", enCastellano(err));
+    } finally {
+      delete enlace.dataset.enviando;
+    }
+  }
+
+  function mostrarClaveNueva(usuario) {
+    $("#formIngreso").classList.add("oculto");
+    $("#enlacesIngreso").classList.add("oculto");
+    $("#formClaveNueva").classList.remove("oculto");
+    $("#correoNueva").value = usuario.email;
+    document.querySelector(".ingreso p.sub").textContent =
+      "Elige una contraseña nueva para " + usuario.email;
+    $("#claveNueva").focus();
+  }
+
+  async function guardarClaveNueva(e) {
+    e.preventDefault();
+    mostrarError("#errorIngreso", "");
+    var clave = $("#claveNueva").value;
+    if (clave.length < 6) {
+      return mostrarError("#errorIngreso", "La contraseña tiene que tener al menos 6 caracteres.");
+    }
+    if (clave !== $("#claveRepetida").value) {
+      return mostrarError("#errorIngreso", "Las dos contraseñas no son iguales.");
+    }
+    var boton = $("#btnClaveNueva");
+    ocupado(boton, "Guardando…");
+    try {
+      var r = await sb.auth.updateUser({ password: clave });
+      if (r.error) throw r.error;
+      $("#formClaveNueva").reset();
+      await mostrarTrabajo(r.data.user);
     } catch (err) {
       mostrarError("#errorIngreso", enCastellano(err));
     } finally {
@@ -806,6 +886,8 @@
       e.preventDefault();
       cambiarModo(true);
     });
+    $("#enlaceOlvide").addEventListener("click", pedirEnlace);
+    $("#formClaveNueva").addEventListener("submit", guardarClaveNueva);
     $("#btnVolverEntrar").addEventListener("click", function () { cambiarModo(false); });
     $("#btnSalir").addEventListener("click", salir);
     $("#formulario").addEventListener("submit", guardar);
@@ -861,7 +943,11 @@
 
     // Si ya habia sesion abierta, entra directo.
     var sesion = await sb.auth.getSession();
-    if (sesion.data && sesion.data.session) {
+    if (enlaceVencido) {
+      mostrarError("#errorIngreso",
+        "Ese enlace ya venció o ya se usó. Escribe tu correo y pide otro con «Olvidé mi contraseña».");
+    } else if (sesion.data && sesion.data.session) {
+      if (vieneDeRecuperar) return mostrarClaveNueva(sesion.data.session.user);
       await mostrarTrabajo(sesion.data.session.user);
     }
   }
